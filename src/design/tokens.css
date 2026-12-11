@@ -1,0 +1,66 @@
+/* MakerOS design tokens. Owned by T1. See docs/TOKENS.md. */
+:root {
+  --bg: #171717;
+  --sidebar: #202020;
+  --surface-2: #292929;
+  --surface-3: #303030;
+  --text: #e8e4df;
+  --text-2: #99958f;
+  --border: #383838;
+
+  /* accent is a runtime variable: Settings changes --accent-rgb */
+  --accent-rgb: 217 119 87;
+  --accent: rgb(var(--accent-rgb));
+
+  --success: #6baf7b;
+  --warning: #d9a441;
+  --danger: #d4604f;
+  --info: #6c9bd2;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  --dur-hover: 150ms;
+  --dur-state: 200ms;
+  --dur-page: 250ms;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.4);
+
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+  --topbar-h: 48px;
+
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+::selection { background: rgb(var(--accent-rgb) / 0.35); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* thin dark scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

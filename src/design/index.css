@@ -1,0 +1,24 @@
+@import './tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .font-medium { font-weight: 500; }
+  .page-enter { animation: page-in var(--dur-page) var(--ease) both; }
+  .toast-enter { animation: toast-in var(--dur-state) var(--ease) both; }
+  .pop-enter { animation: pop-in var(--dur-hover) var(--ease) both; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* range slider (ui/Slider) */
+.mk-slider { -webkit-appearance: none; appearance: none; background: transparent; }
+.mk-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 9999px; background: linear-gradient(to right, var(--accent) var(--pct), var(--surface-3) var(--pct)); }
+.mk-slider::-moz-range-track { height: 4px; border-radius: 9999px; background: var(--surface-3); }
+.mk-slider::-moz-range-progress { height: 4px; border-radius: 9999px; background: var(--accent); }
+.mk-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 18px; width: 18px; margin-top: -7px; border-radius: 9999px; background: var(--text); border: 0; }
+.mk-slider::-moz-range-thumb { height: 18px; width: 18px; border-radius: 9999px; background: var(--text); border: 0; }
