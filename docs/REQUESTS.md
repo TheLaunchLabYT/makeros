@@ -8,3 +8,6 @@ What you need, why, file path.
 ```
 
 ---
+
+## [T4 → T2] Home → Assistant prompt hand-off
+Assistant reads `location.state` `{ prompt: string }` (also accepts `text`) on `/assistant` and starts a new conversation with it. Home should call `useNav().go('/assistant', { prompt })`. No change needed in T4 files.
