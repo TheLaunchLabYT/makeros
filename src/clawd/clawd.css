@@ -1,0 +1,28 @@
+/* Clawd motion. Transform-only so it stays cheap on an old CPU. */
+.clawd-sprite { display: block; overflow: visible; transform-origin: 50% 100%; }
+.clawd-m-bob { animation: cl-bob 1.8s steps(2, end) infinite; }
+.clawd-m-hop { animation: cl-hop 0.7s ease-out infinite; }
+.clawd-m-pace { animation: cl-pace 2.4s steps(6, end) infinite alternate; }
+.clawd-m-lean { animation: cl-lean 2.8s steps(4, end) infinite alternate; }
+.clawd-m-shake { animation: cl-shake 0.16s steps(2, end) infinite alternate; }
+.clawd-m-wobble { animation: cl-wobble 0.3s ease-in-out infinite alternate; }
+.clawd-m-breathe { animation: cl-breathe 3.6s ease-in-out infinite alternate; }
+.clawd-m-beat { animation: cl-beat 0.46s steps(2, end) infinite; }
+@keyframes cl-bob { 50% { transform: translateY(3%); } }
+@keyframes cl-hop {
+  0%, 100% { transform: translateY(0) scale(1.07, 0.92); }
+  25% { transform: translateY(-26%) scale(0.95, 1.08); }
+  55% { transform: translateY(-30%) scale(0.95, 1.08); }
+  85% { transform: translateY(0) scale(1.07, 0.92); }
+}
+@keyframes cl-pace { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+@keyframes cl-lean { from { transform: translateX(-4%) rotate(-3deg); } to { transform: translateX(6%) rotate(3deg); } }
+@keyframes cl-shake { from { transform: translateX(-1.5%); } to { transform: translateX(1.5%); } }
+@keyframes cl-wobble { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes cl-breathe { from { transform: scale(1, 1); } to { transform: scale(1.02, 1.05); } }
+@keyframes cl-beat { 0% { transform: translateY(0) scale(1.05, 0.95); } 50% { transform: translateY(-9%) scale(0.97, 1.04); } }
+.clawd-bubble { animation: pop-in var(--dur-hover) var(--ease) both; }
+.clawd-wander { transition: left 6s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .clawd-sprite, .clawd-wander { animation: none !important; transition: none !important; }
+}
