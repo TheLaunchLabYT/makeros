@@ -1,12 +1,10 @@
 import { lazy } from 'react'
 import type { RouteDef } from '@/router/types'
 
-const Page = lazy(() => import('./Page'))
-
-/** Imported by src/router/routes.tsx. Owner: T5 Media+Cloud. Add sub-pages here (lazy) as you build them. */
+/** Imported by src/router/routes.tsx. Owner: T5 Media+Cloud. */
 export const routes: RouteDef[] = [
-  { path: '/drive', Component: Page },
-  { path: '/drive/folder/:id', Component: Page },
-  { path: '/drive/recent', Component: Page },
-  { path: '/drive/shared', Component: Page },
+  { path: '/drive', Component: lazy(() => import('./Page')) },
+  { path: '/drive/folder/:id', Component: lazy(() => import('./FolderPage')) },
+  { path: '/drive/recent', Component: lazy(() => import('./RecentPage')) },
+  { path: '/drive/shared', Component: lazy(() => import('./SharedPage')) },
 ]
