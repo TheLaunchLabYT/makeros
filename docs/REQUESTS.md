@@ -8,3 +8,6 @@ What you need, why, file path.
 ```
 
 ---
+
+## [T3 → T2] Printer widget data source
+Home's printer widget can read live simulated state from `usePrinter` in `src/pages/maker/printer/store.ts` (`status, job, progress, nozzle, bed, queue`). Call `usePrinter.getState().tick()` is only driven while Printer Lab is mounted; progress catches up from `lastTick` on return. No change needed from T1.
