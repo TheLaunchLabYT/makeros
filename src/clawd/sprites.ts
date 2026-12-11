@@ -2,16 +2,12 @@
  * Original pixel-art crab ("Clawd"). Pure data: string grids drawn as SVG rects.
  * Palette lives here on purpose (Clawd's own identity); nothing else imports it.
  */
-export const W = 20
-export const H = 15
+export const W = 16
+export const H = 12
 
 export const PALETTE: Record<string, string> = {
-  B: '#E0674F', // shell
-  H: '#F2A08A', // highlight
-  D: '#A8432F', // shadow / legs
-  E: '#171717', // eye
-  S: '#FFFFFF', // eye shine
-  M: '#6B2A1D', // mouth
+  B: '#D77655', // body (matched to the reference Clawd)
+  D: '#A8523B', // closed eyes / shading
   P: '#6C9BD2', // prop blue
   p: '#A9C7E8', // prop light
   Y: '#D9A441', // prop yellow
@@ -22,71 +18,41 @@ export const PALETTE: Record<string, string> = {
 
 export interface Layer { rows: string[]; x: number; y: number }
 
-const BODY = [
-  '..CC..........CC..',
-  '.CCCC........CCCC.',
-  '.CC.C........C.CC.',
-  '..CC.BBBBBBBB.CC..',
-  '....BBHBBBBBBB....',
-  '....BBESBBESBB....',
-  '....BBBBBBBBBB....',
-  '....BBBMMMMBBB....',
-  '.....BBBBBBBB.....',
-]
-const pad = (r: string) => r.padEnd(18, '.').replace(/C/g, 'B')
-/** Body occupies 18x9; legs are separate so they can alternate. */
-export const BODY_ROWS = BODY.map(pad)
-export const LEGS_A = ['..D.D.D..D.D.D...', '.D..D......D..D..'].map((r) => r.padEnd(18, '.'))
-export const LEGS_B = ['...D.D.D.D.D.D....', '..D..D......D..D.'].map((r) => r.padEnd(18, '.'))
+/** Clawd is a 12x8 block crab: two eye holes, side arms, four legs. Eyes are transparent holes. */
+const HEAD = ['..BBBBBBBB..']
+const EYES_OPEN = '..B.BBBB.B..'
+const EYES_CLOSED = '..BDBBBBDB..'
+const TORSO = '..BBBBBBBB..'
+const ARMS = 'BBBBBBBBBBBB'
+const NOARM = '..BBBBBBBB..'
+const LEGS_A = '..B.B..B.B..'
+const LEGS_B = '..B..BB..B..'
 
-/** Eyes closed variant (sleeping / blink). */
-export const BODY_CLOSED = BODY_ROWS.map((r, i) => (i === 5 ? '....BBDDBBDDBB....' : r))
-/** Claws lowered (resting / holding). */
-export const BODY_ARMS_DOWN = [
-  '..................',
-  '..................',
-  '..................',
-  '.CC...BBBBBBBB....',
-  'CCCC.BBHBBBBBBB.CC',
-  'CCCCBBESBBESBBBCCC',
-  '.CC.BBBBBBBBBB.CC.',
-  '....BBBMMMMBBB....',
-  '.....BBBBBBBB.....',
-].map(pad)
+function body(opts: { closed?: boolean; armsUp?: boolean }): string[] {
+  const eyes = opts.closed ? EYES_CLOSED : EYES_OPEN
+  if (opts.armsUp) return [ARMS, eyes.replace(/^../, 'BB').replace(/..$/, 'BB'), TORSO, TORSO, TORSO, TORSO]
+  return [HEAD[0], eyes, ARMS, ARMS, TORSO, TORSO]
+}
+export const BODY_ROWS = body({})
+export const BODY_CLOSED = body({ closed: true })
+export const BODY_ARMS_UP = body({ armsUp: true })
+export const LEGS = { a: [LEGS_A, LEGS_A], b: [LEGS_B, LEGS_B] }
+void NOARM
 
-/** Props, drawn on the 20x15 canvas on top of the crab (crab body sits at x=1,y=3). */
+/** Props on the 16x12 canvas; the crab body sits at x=2,y=3. */
 export const PROPS: Record<string, Layer[]> = {
-  spool: [{ x: 6, y: 9, rows: [
-    '.GGGGGGGG.',
-    'GKGGGGGGKG',
-    'GKGGLLGGKG',
-    'GKGGGGGGKG',
-    '.GGGGGGGG.',
-  ] }],
-  book: [{ x: 5, y: 8, rows: [
-    'PPPPPPPPPPPP',
-    'PLLLLPLLLLLP',
-    'PLKKLPLKKKLP',
-    'PLLLLPLLLLLP',
-    'PPPPPPPPPPPP',
-  ] }],
-  headphones: [{ x: 4, y: 1, rows: [
-    '...KKKKKKKKKK...',
-    '..KK........KK..',
-    '.KK..........KK.',
-    '.PP..........PP.',
-    '.PP..........PP.',
-  ] }],
-  print: [{ x: 7, y: 9, rows: [
-    '..YY..',
-    '.YYYY.',
-    'YYYYYY',
-    'KKKKKK',
-  ] }, { x: 14, y: 5, rows: ['.pp.', 'p..p', '.pp.', '...p'] }],
-  think: [{ x: 14, y: 0, rows: ['..LLL', '.LLLLL', '.LLLLL', '..LLL'] }, { x: 12, y: 3, rows: ['LL'] }, { x: 11, y: 4, rows: ['L'] }],
-  spark: [{ x: 1, y: 0, rows: ['.Y.', 'YYY', '.Y.'] }, { x: 16, y: 1, rows: ['.Y.', 'YYY', '.Y.'] }],
-  zzz: [{ x: 14, y: 0, rows: ['LLL', '..L', '.L.', 'LLL'] }],
-  tool: [{ x: 15, y: 8, rows: ['.KK', '.KK', 'KK.', 'K..'] }],
+  spool: [{ x: 5, y: 7, rows: ['.GGGGG', 'GKGLGK', 'GKGLGK', '.GGGGG'] }],
+  book: [{ x: 4, y: 7, rows: ['PPPPPPPP', 'PLLPLLLP', 'PLKPLKLP', 'PPPPPPPP'] }],
+  headphones: [
+    { x: 4, y: 2, rows: ['KKKKKKKK'] },
+    { x: 3, y: 3, rows: ['PK', 'PK'] },
+    { x: 11, y: 3, rows: ['KP', 'KP'] },
+  ],
+  print: [{ x: 6, y: 7, rows: ['.YY.', 'YYYY', 'KKKK'] }, { x: 12, y: 8, rows: ['.pp', 'p.p', '.pp'] }],
+  think: [{ x: 11, y: 0, rows: ['.LLL', 'LLLL', '.LL.'] }, { x: 10, y: 2, rows: ['L'] }],
+  spark: [{ x: 0, y: 0, rows: ['.Y.', 'YYY', '.Y.'] }, { x: 13, y: 1, rows: ['.Y.', 'YYY', '.Y.'] }],
+  zzz: [{ x: 12, y: 0, rows: ['LLL', '..L', '.L.', 'LLL'] }],
+  tool: [{ x: 14, y: 4, rows: ['KK', '.K', '.K'] }],
 }
 
 export const STATE_PROP: Record<string, string | null> = {

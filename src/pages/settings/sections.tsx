@@ -115,7 +115,7 @@ function ClawdSection() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {POSES.map((p) => (
           <div key={p} className="flex flex-col items-center gap-1 rounded-lg border border-border bg-bg p-3">
-            <div className="flex h-16 items-center">{enabled ? <ClawdSlot state={p} size={56} /> : <span className="text-xs text-text-2">hidden</span>}</div>
+            <div className="flex h-16 items-center">{enabled ? <ClawdSlot state={p} size={64} /> : <span className="text-xs text-text-2">hidden</span>}</div>
             <span className="text-xs text-text-2">{p}</span>
           </div>
         ))}
