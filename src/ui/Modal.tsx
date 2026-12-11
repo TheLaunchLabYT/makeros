@@ -19,7 +19,18 @@ export function Modal({ open, onClose, title, children, width = 'md' }: ModalPro
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
     ref.current?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(); return }
+      if (e.key !== 'Tab' || !ref.current) return
+      // keep Tab inside the dialog (aria-modal)
+      const f = Array.from(ref.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+        .filter((el) => el.offsetParent !== null)
+      if (!f.length) { e.preventDefault(); return }
+      const first = f[0], last = f[f.length - 1]
+      const a = document.activeElement
+      if (e.shiftKey && (a === first || a === ref.current)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus() }
+    }
     window.addEventListener('keydown', onKey, true)
     return () => { window.removeEventListener('keydown', onKey, true); prev?.focus?.() }
   }, [open, onClose])

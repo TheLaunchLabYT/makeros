@@ -18,7 +18,7 @@ export function Toggle({ checked, onChange, label, disabled }: ToggleProps) {
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative h-7 w-11 shrink-0 rounded-full transition-colors duration-state disabled:opacity-50',
+        'relative h-7 w-11 shrink-0 rounded-full before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[""] transition-colors duration-state disabled:opacity-50',
         checked ? 'bg-accent' : 'bg-surface-3',
       )}
     >

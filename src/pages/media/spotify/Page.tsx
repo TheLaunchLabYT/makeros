@@ -22,7 +22,7 @@ function QuickTile({ id }: { id: string }) {
       <img src={makeArt(p.hue, p.variant)} alt="" className="h-14 w-14 shrink-0 object-cover" />
       <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.title}</span>
       <span className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
-        <PlayFab size={32} playing={playing} label={playing ? `Pause ${p.title}` : `Play ${p.title}`} onClick={() => (playing ? toggle() : playTracks(tracksOf(p.trackIds)))} />
+        <PlayFab size={40} playing={playing} label={playing ? `Pause ${p.title}` : `Play ${p.title}`} onClick={() => (playing ? toggle() : playTracks(tracksOf(p.trackIds)))} />
       </span>
     </div>
   )

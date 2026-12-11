@@ -39,7 +39,7 @@ export default function Watch() {
           <div className="mt-4 rounded-lg bg-surface-2 p-3 text-sm">
             <div className="text-xs font-medium">{fmtCount(v.views)} views · {v.ago}</div>
             <p className={'mt-1 text-text-2 ' + (more ? '' : 'line-clamp-2')}>{v.description}</p>
-            <button className="mt-1 text-xs font-medium" onClick={() => setMore((m) => !m)}>{more ? 'Show less' : 'Show more'}</button>
+            <button aria-expanded={more} className="mt-1 inline-flex min-h-10 items-center text-xs font-medium" onClick={() => setMore((m) => !m)}>{more ? 'Show less' : 'Show more'}</button>
           </div>
           <h2 className="mb-3 mt-6 text-base font-medium">{comments.length} comments</h2>
           <ul className="flex flex-col gap-4">

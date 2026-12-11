@@ -80,7 +80,7 @@ export function TrackRow({ t, index, list, showAlbum = true, onPlay }: { t: Spot
       <button
         aria-label={isCurrent && playing ? `Pause ${t.title}` : `Play ${t.title}`}
         onClick={() => (isCurrent ? toggle() : onPlay ? onPlay() : playTracks(list, index))}
-        className="flex h-10 w-8 shrink-0 items-center justify-center text-sm tabular-nums text-text-2 hover:text-text"
+        className="flex h-10 w-10 shrink-0 items-center justify-center text-sm tabular-nums text-text-2 hover:text-text"
       >
         {isCurrent && playing ? <Pause size={16} style={{ color: SPOTIFY_GREEN }} /> : <>
           <span className={cn('group-hover:hidden [@media(hover:none)]:hidden', isCurrent && 'hidden')}>{index + 1}</span>

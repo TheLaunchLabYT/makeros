@@ -13,9 +13,9 @@ const variants = {
   primary: 'bg-accent text-[#171717] hover:brightness-110',
   secondary: 'bg-surface-2 text-text border border-border hover:bg-surface-3',
   ghost: 'bg-transparent text-text hover:bg-surface-2',
-  danger: 'bg-danger/15 text-danger border border-danger/40 hover:bg-danger/25',
+  danger: 'bg-danger/15 text-[color-mix(in_srgb,var(--danger)_70%,#fff)] border border-danger/40 hover:bg-danger/25',
 }
-const sizes = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-5 text-base' }
+const sizes = { sm: 'h-8 px-3 text-sm [@media(any-pointer:coarse)]:h-10', md: 'h-10 px-4 text-sm', lg: 'h-12 px-5 text-base' }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'secondary', size = 'md', icon, loading, children, className, disabled, type = 'button', ...rest }, ref) {

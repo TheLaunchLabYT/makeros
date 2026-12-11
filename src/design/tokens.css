@@ -5,7 +5,7 @@
   --surface-2: #292929;
   --surface-3: #303030;
   --text: #e8e4df;
-  --text-2: #99958f;
+  --text-2: #a19d97;
   --border: #383838;
 
   /* accent is a runtime variable: Settings changes --accent-rgb */
@@ -14,7 +14,7 @@
 
   --success: #6baf7b;
   --warning: #d9a441;
-  --danger: #d4604f;
+  --danger: #dc6b5a;
   --info: #6c9bd2;
 
   --radius-sm: 8px;

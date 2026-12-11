@@ -6,10 +6,10 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 const tones = {
   neutral: 'bg-surface-3 text-text-2',
-  accent: 'bg-accent/15 text-accent',
+  accent: 'bg-accent/15 text-[color-mix(in_srgb,var(--accent)_70%,#fff)]',
   success: 'bg-success/15 text-success',
   warning: 'bg-warning/15 text-warning',
-  danger: 'bg-danger/15 text-danger',
+  danger: 'bg-danger/15 text-[color-mix(in_srgb,var(--danger)_70%,#fff)]',
   info: 'bg-info/15 text-info',
 }
 export function Badge({ tone = 'neutral', className, ...rest }: BadgeProps) {
