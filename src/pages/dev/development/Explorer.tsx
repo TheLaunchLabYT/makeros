@@ -13,7 +13,7 @@ function Row({ node, depth, selected, onSelect, path }: { node: TreeNode; depth:
         onClick={() => (node.dir ? setOpen((o) => !o) : onSelect(full))}
         aria-expanded={node.dir ? open : undefined}
         style={{ paddingLeft: 8 + depth * 14 }}
-        className={cn('flex h-9 w-full items-center gap-1.5 rounded-sm pr-2 text-left text-sm transition-colors duration-hover hover:bg-surface-2', active && 'bg-surface-3')}
+        className={cn('flex h-10 w-full items-center gap-1.5 rounded-sm pr-2 text-left text-sm transition-colors duration-hover hover:bg-surface-2', active && 'bg-surface-3')}
       >
         {node.dir
           ? <><ChevronRight size={14} className={cn('shrink-0 text-text-2 transition-transform duration-hover', open && 'rotate-90')} /><Folder size={14} className="shrink-0 text-text-2" /></>

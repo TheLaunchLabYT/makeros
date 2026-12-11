@@ -23,6 +23,7 @@ export default function Search() {
   const list = res?.tracks ?? []
   return (
     <Frame>
+      <h1 className="sr-only">Search</h1>
       <Input autoFocus icon={<SearchIcon size={16} />} value={q} onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
         placeholder="What do you want to play?" aria-label="Search Spotify" className="mb-6 max-w-xl" />
       {!res && (

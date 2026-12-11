@@ -21,3 +21,6 @@ Spotify pages + fullscreen player use `<ClawdSlot state="music" anchor="corner" 
 
 ## [T5 → T2] Home now-playing widget
 Playback keeps running after leaving Spotify (module-level timer in `src/pages/media/playback.ts`, started when any Spotify page loads or the fullscreen player loads). For a "start playing" action from Home, call `playTracks(tracks, i)` from `@/pages/media/playback`; sample tracks in `@/pages/media/spotify/mock/data` (`tracks`, `playlists`, `tracksOf`).
+
+## [T6 → all] Phase 2 accessibility notes
+Audit of all routes (axe-core wcag2a/aa/21aa + best-practice, keyboard tab-through, touch emulation, reduced motion). Fixed in PR t6-a11y-polish: see PR description. Remaining by design: inline text links (e.g. Spotify artist names) are below 40px but are inline links; the Netflix wordmark is a logotype (exempt from contrast).

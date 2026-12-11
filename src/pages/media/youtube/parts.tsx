@@ -23,7 +23,7 @@ export function VideoCard({ v }: { v: Video }) {
       <div className="mt-2 flex gap-3">
         <Avatar name={v.channel} size={36} />
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-sm font-medium leading-snug">{v.title}</h3>
+          <h2 className="line-clamp-2 text-sm font-medium leading-snug">{v.title}</h2>
           <p className="mt-0.5 text-xs text-text-2">{v.channel}</p>
           <p className="text-xs text-text-2">{fmtCount(v.views)} views · {v.ago}</p>
         </div>
@@ -37,7 +37,7 @@ export function VideoRow({ v, compact }: { v: Video; compact?: boolean }) {
     <Link to={`/youtube/watch/${v.id}`} className="flex gap-3 rounded-lg p-1 hover:bg-surface-2">
       <Thumb v={v} className={compact ? 'w-40 shrink-0' : 'w-48 shrink-0 md:w-64'} />
       <div className="min-w-0">
-        <h3 className="line-clamp-2 text-sm font-medium leading-snug">{v.title}</h3>
+        <h2 className="line-clamp-2 text-sm font-medium leading-snug">{v.title}</h2>
         <p className="mt-1 text-xs text-text-2">{v.channel} · {fmtCount(v.views)} views · {v.ago}</p>
         {!compact && <p className="mt-2 line-clamp-2 hidden text-xs text-text-2 md:block">{v.description}</p>}
       </div>

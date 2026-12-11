@@ -108,13 +108,14 @@ export default function Drive({ view = 'folder' }: { view?: View }) {
 
         <div className="flex min-h-0 flex-1">
           <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 md:px-6">
+            <h1 className="sr-only">{title}</h1>
             <nav aria-label="Breadcrumbs" className="mb-3 flex flex-wrap items-center gap-1 text-sm">
               {view === 'folder' ? (
                 <>
-                  <Link to="/drive" className={cn('rounded-sm px-1 hover:bg-surface-2', !path.length && 'font-medium')}>My Drive</Link>
+                  <Link to="/drive" className={cn('inline-flex min-h-10 items-center rounded-sm px-2 hover:bg-surface-2', !path.length && 'font-medium')}>My Drive</Link>
                   {path.map((p, i) => (
                     <span key={p.id} className="flex items-center gap-1"><ChevronRight size={14} className="text-text-2" />
-                      <Link to={'/drive/folder/' + p.id} className={cn('rounded-sm px-1 hover:bg-surface-2', i === path.length - 1 && 'font-medium')}>{p.name}</Link></span>
+                      <Link to={'/drive/folder/' + p.id} className={cn('inline-flex min-h-10 items-center rounded-sm px-2 hover:bg-surface-2', i === path.length - 1 && 'font-medium')}>{p.name}</Link></span>
                   ))}
                 </>
               ) : <span className="px-1 font-medium">{title}</span>}

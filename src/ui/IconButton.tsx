@@ -8,7 +8,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   active?: boolean
   size?: 'sm' | 'md' | 'lg'
 }
-const sizes = { sm: 'h-8 w-8', md: 'h-10 w-10', lg: 'h-12 w-12' }
+const sizes = { sm: 'h-8 w-8 [@media(any-pointer:coarse)]:h-10 [@media(any-pointer:coarse)]:w-10', md: 'h-10 w-10', lg: 'h-12 w-12' }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { label, icon, active, size = 'md', className, type = 'button', ...rest }, ref) {
