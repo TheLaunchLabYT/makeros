@@ -28,14 +28,14 @@ export function Sidebar({ collapsed, drawer, onNavigate, onClose, onSearch }: Si
           <PenSquare size={18} />{!slim && 'New'}
         </button>
         <button onClick={onSearch} className={cn(row, 'text-text-2 hover:bg-surface-2 hover:text-text', slim ? 'w-10 justify-center px-0' : 'flex-1')} aria-label="Search (Ctrl+K)">
-          <Search size={18} />{!slim && <><span>Search</span><kbd className="ml-auto text-2xs text-text-2">Ctrl K</kbd></>}
+          <Search size={18} />{!slim && <><span className="whitespace-nowrap">Search</span></>}
         </button>
       </div>
 
-      <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3">
         {navSections.map((s) => (
-          <div key={s.id} className="mb-3">
-            {s.label && s.id !== 'home' && (slim ? <div className="mx-2 mb-1 mt-2 border-t border-border" /> : <div className="px-3 pb-1 pt-2 text-2xs uppercase tracking-wider text-text-2">{s.label}</div>)}
+          <div key={s.id} className="mb-1">
+            {s.label && s.id !== 'home' && (slim ? <div className="mx-2 mb-1 mt-2 border-t border-border" /> : <div className="px-3 pb-0.5 pt-1.5 text-2xs uppercase tracking-wider text-text-2">{s.label}</div>)}
             {s.items.map((it) => {
               const active = isActive(it.path)
               const Icon = it.icon
