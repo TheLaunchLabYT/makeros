@@ -1,5 +1,6 @@
-import { Maximize2, Pause, Play } from 'lucide-react'
+import { Maximize2, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { useMedia } from '@/store/media'
+import { nextTrack, prevTrack } from '@/pages/media/playback'
 import { IconButton, ProgressBar } from '@/ui'
 
 /**
@@ -17,7 +18,9 @@ export function MiniPlayer() {
         <div className="truncate text-xs text-text-2">{track.artist}</div>
         <ProgressBar className="mt-1" value={track.duration ? (position / track.duration) * 100 : 0} label="Track progress" />
       </div>
+      <IconButton label="Previous track" icon={<SkipBack size={18} />} onClick={() => prevTrack()} />
       <IconButton label={playing ? 'Pause' : 'Play'} icon={playing ? <Pause size={18} /> : <Play size={18} />} onClick={toggle} />
+      <IconButton label="Next track" icon={<SkipForward size={18} />} onClick={() => nextTrack()} />
       <IconButton label="Open fullscreen player" icon={<Maximize2 size={18} />} onClick={() => setMode('fullscreen')} />
     </div>
   )

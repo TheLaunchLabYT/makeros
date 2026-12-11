@@ -1,24 +1,31 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Printer, Music2, FileText, Box, Folder, Pause, Play } from 'lucide-react'
 import { Badge, Button, IconButton, ProgressBar } from '@/ui'
 import { useNav } from '@/router/useNav'
 import { useMedia } from '@/store/media'
+import { usePrinter, etaMinutes } from '@/pages/maker/printer/store'
 import { useBattery, useWifi, useClock } from '@/system'
 import { files, projects } from '@/mock/shared'
-import { claudeSessions, printerStatus, systemStatus } from '../mock'
+import { claudeSessions, systemStatus } from '../mock'
 import { Widget } from './Widget'
 
 const row = 'flex min-h-touch w-full items-center gap-3 rounded-md px-2 text-left text-sm transition-colors duration-hover hover:bg-surface-2'
 
 function PrinterWidget() {
   const { go } = useNav()
-  const p = printerStatus
+  const { status, job, progress, nozzle, bed, speed, tick } = usePrinter()
+  useEffect(() => {
+    const id = setInterval(() => tick(), 1000)
+    return () => clearInterval(id)
+  }, [tick])
+  const eta = job ? Math.round(etaMinutes(progress, job.totalMin, speed)) : 0
+  const live = status === 'printing' || status === 'paused'
   return (
     <Widget title="Printer" simulated action={<Button size="sm" variant="ghost" onClick={() => go('/printer')}>Open</Button>}>
-      <div className="mb-2 flex items-center gap-2 text-sm"><Printer size={16} className="text-text-2" />{p.name}</div>
-      <p className="truncate text-sm text-text-2">{p.job}</p>
-      <div className="my-3"><ProgressBar value={p.progress} label="Print progress" /></div>
-      <div className="flex justify-between text-xs text-text-2"><span>{p.progress}% · {p.eta}</span><span>Nozzle {p.nozzle}° · Bed {p.bed}°</span></div>
+      <div className="mb-2 flex items-center gap-2 text-sm"><Printer size={16} className="text-text-2" />Printer<Badge tone={status === 'printing' ? 'success' : 'neutral'}>{status}</Badge></div>
+      <p className="truncate text-sm text-text-2">{live && job ? job.name : 'No active job'}</p>
+      <div className="my-3"><ProgressBar value={live ? progress : 0} label="Print progress" /></div>
+      <div className="flex justify-between text-xs text-text-2"><span>{live ? `${Math.round(progress)}% · ${eta} min left` : 'Idle'}</span><span>Nozzle {Math.round(nozzle)}° · Bed {Math.round(bed)}°</span></div>
     </Widget>
   )
 }
