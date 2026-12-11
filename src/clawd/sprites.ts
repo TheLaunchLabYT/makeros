@@ -20,6 +20,41 @@ export const PALETTE: Record<string, string> = {
 
 export interface Layer { rows: string[]; x: number; y: number }
 
+export type Pose = 'stand' | 'crouch' | 'stretch' | 'lean-l' | 'lean-r' | 'turn-l' | 'turn-r' | 'sit' | 'flop' | 'tuck'
+
+export interface PoseGeo {
+  top: number; h: number; x: number; w: number
+  legH: number
+  /** 'walk' = 4 legs, 'splay' = horizontal stubs, 'tuck' = short bent */
+  legs: 'walk' | 'splay' | 'tuck' | 'three-r' | 'three-l'
+  eyeL: number; eyeR: number; eyeY: number
+  armDy: number
+  /** degrees of z-lean (about the feet) */
+  tilt: number
+  /** degrees of 3D turn around the vertical axis (CSS) */
+  ry: number
+  /** extra shade strip on this side for 3/4 views: -1 left, 1 right, 0 none */
+  side: -1 | 0 | 1
+  /** offset applied to held props */
+  propDy: number
+}
+
+const G = (o: Partial<PoseGeo>): PoseGeo => ({
+  top: 3, h: 6, x: 4, w: 8, legH: 2, legs: 'walk', eyeL: 5, eyeR: 10, eyeY: 4, armDy: 0, tilt: 0, ry: 0, side: 0, propDy: 0, ...o,
+})
+export const POSES: Record<Pose, PoseGeo> = {
+  stand: G({}),
+  crouch: G({ top: 4, h: 5, legH: 1, eyeY: 5, armDy: 1, propDy: 1 }),
+  stretch: G({ top: 2, h: 7, eyeY: 3, armDy: -1, propDy: -1 }),
+  'lean-l': G({ tilt: -11, ry: -12 }),
+  'lean-r': G({ tilt: 11, ry: 12 }),
+  'turn-r': G({ ry: 38, side: -1, eyeL: 7.5, eyeR: 10.5, legs: 'three-r' }),
+  'turn-l': G({ ry: -38, side: 1, eyeL: 4.5, eyeR: 7.5, legs: 'three-l' }),
+  sit: G({ top: 5, h: 4, legH: 1, legs: 'splay', eyeY: 6, armDy: 1, propDy: 2 }),
+  flop: G({ top: 7, h: 3, x: 3, w: 10, legH: 1, legs: 'splay', eyeY: 8, armDy: 3, propDy: 4 }),
+  tuck: G({ top: 2, h: 6, legH: 1, legs: 'tuck', eyeY: 3, armDy: -1, propDy: -1 }),
+}
+
 export type Eyes = 'open' | 'wide' | 'blink' | 'closed' | 'happy' | 'dizzy'
 export type Arms = 'rest' | 'raise' | 'wave' | 'flap' | 'type'
 export type Motion = 'none' | 'bob' | 'hop' | 'pace' | 'shake' | 'wobble' | 'breathe' | 'beat' | 'lean'

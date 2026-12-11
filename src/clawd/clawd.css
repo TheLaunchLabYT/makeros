@@ -1,4 +1,6 @@
 /* Clawd motion. Transform-only so it stays cheap on an old CPU. */
+.clawd-3d { transition: transform 280ms ease-out; transform-origin: 50% 100%; }
+.clawd-shadow { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); border-radius: 9999px; background: rgb(0 0 0 / 0.4); }
 .clawd-sprite { display: block; overflow: visible; transform-origin: 50% 100%; }
 .clawd-m-bob { animation: cl-bob 1.8s steps(2, end) infinite; }
 .clawd-m-hop { animation: cl-hop 0.7s ease-out infinite; }
@@ -24,5 +26,5 @@
 .clawd-bubble { animation: pop-in var(--dur-hover) var(--ease) both; }
 .clawd-wander { transition: left 6s linear; }
 @media (prefers-reduced-motion: reduce) {
-  .clawd-sprite, .clawd-wander { animation: none !important; transition: none !important; }
+  .clawd-3d, .clawd-sprite, .clawd-wander { animation: none !important; transition: none !important; }
 }
