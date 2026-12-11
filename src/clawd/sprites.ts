@@ -7,57 +7,92 @@ export const H = 12
 
 export const PALETTE: Record<string, string> = {
   B: '#D77655', // body (matched to the reference Clawd)
-  D: '#A8523B', // closed eyes / shading
+  D: '#A8523B', // shading
+  E: '#111111', // eyes
+  T: '#9A9A9A', // tool
   P: '#6C9BD2', // prop blue
   p: '#A9C7E8', // prop light
   Y: '#D9A441', // prop yellow
   G: '#6BAF7B', // prop green
-  K: '#383838', // prop dark
+  K: '#5B5855', // prop dark
   L: '#E8E4DF', // prop paper
 }
 
 export interface Layer { rows: string[]; x: number; y: number }
 
-/** Clawd is a 12x8 block crab: two eye holes, side arms, four legs. Eyes are transparent holes. */
-const HEAD = ['..BBBBBBBB..']
-const EYES_OPEN = '..B.BBBB.B..'
-const EYES_CLOSED = '..BDBBBBDB..'
-const TORSO = '..BBBBBBBB..'
-const ARMS = 'BBBBBBBBBBBB'
-const NOARM = '..BBBBBBBB..'
-const LEGS_A = '..B.B..B.B..'
-const LEGS_B = '..B..BB..B..'
+export type Eyes = 'open' | 'wide' | 'blink' | 'closed' | 'happy' | 'dizzy'
+export type Arms = 'rest' | 'raise' | 'wave' | 'flap' | 'type'
+export type Motion = 'none' | 'bob' | 'hop' | 'pace' | 'shake' | 'wobble' | 'breathe' | 'beat' | 'lean'
 
-function body(opts: { closed?: boolean; armsUp?: boolean }): string[] {
-  const eyes = opts.closed ? EYES_CLOSED : EYES_OPEN
-  if (opts.armsUp) return [ARMS, eyes.replace(/^../, 'BB').replace(/..$/, 'BB'), TORSO, TORSO, TORSO, TORSO]
-  return [HEAD[0], eyes, ARMS, ARMS, TORSO, TORSO]
-}
-export const BODY_ROWS = body({})
-export const BODY_CLOSED = body({ closed: true })
-export const BODY_ARMS_UP = body({ armsUp: true })
-export const LEGS = { a: [LEGS_A, LEGS_A], b: [LEGS_B, LEGS_B] }
-void NOARM
-
-/** Props on the 16x12 canvas; the crab body sits at x=2,y=3. */
-export const PROPS: Record<string, Layer[]> = {
-  spool: [{ x: 5, y: 7, rows: ['.GGGGG', 'GKGLGK', 'GKGLGK', '.GGGGG'] }],
-  book: [{ x: 4, y: 7, rows: ['PPPPPPPP', 'PLLPLLLP', 'PLKPLKLP', 'PPPPPPPP'] }],
-  headphones: [
-    { x: 4, y: 2, rows: ['KKKKKKKK'] },
-    { x: 3, y: 3, rows: ['PK', 'PK'] },
-    { x: 11, y: 3, rows: ['KP', 'KP'] },
-  ],
-  print: [{ x: 6, y: 7, rows: ['.YY.', 'YYYY', 'KKKK'] }, { x: 12, y: 8, rows: ['.pp', 'p.p', '.pp'] }],
-  think: [{ x: 11, y: 0, rows: ['.LLL', 'LLLL', '.LL.'] }, { x: 10, y: 2, rows: ['L'] }],
-  spark: [{ x: 0, y: 0, rows: ['.Y.', 'YYY', '.Y.'] }, { x: 13, y: 1, rows: ['.Y.', 'YYY', '.Y.'] }],
-  zzz: [{ x: 12, y: 0, rows: ['LLL', '..L', '.L.', 'LLL'] }],
-  tool: [{ x: 14, y: 4, rows: ['KK', '.K', '.K'] }],
+/** Arm heights (y of the 2x2 arm blocks: left, right) for a pose at an animation frame. */
+export function armYs(arms: Arms, frame: number): [number, number] {
+  const f = frame % 2
+  switch (arms) {
+    case 'raise': return [3, 3]
+    case 'wave': return [5, f ? 3 : 4]
+    case 'flap': return [f ? 3 : 4, f ? 4 : 3]
+    case 'type': return [f ? 5 : 4, f ? 4 : 5]
+    default: return [5, 5]
+  }
 }
 
-export const STATE_PROP: Record<string, string | null> = {
-  idle: null, thinking: 'think', working: 'tool', celebrating: 'spark', sleeping: 'zzz',
-  reading: 'book', inspecting: 'print', music: 'headphones', 'holding-spool': 'spool',
+/** Leg x positions (1x2 blocks) per walking frame. */
+export const LEG_XS = [[4, 6, 9, 11], [4, 7, 8, 11]]
+
+/** Props are pixel grids on the 16x12 canvas; the crab body sits at x=4..11, y=3..10. */
+export function propsFor(state: string, f: number): Layer[] {
+  switch (state) {
+    case 'thinking': {
+      const dots = f % 4
+      return [
+        { x: 11, y: 0, rows: ['.LLL.', 'LLLLL', '.LLL.'] },
+        { x: 10, y: 2, rows: ['L'] },
+        ...Array.from({ length: Math.min(dots, 3) }, (_, i) => ({ x: 12 + i, y: 1, rows: ['E'] })),
+      ]
+    }
+    case 'working':
+      return [{ x: 12, y: 0, rows: f % 2 ? ['..TT', '..T.', '.T..', 'T...'] : ['TT..', '.T..', '..T.', '...T'] }]
+    case 'celebrating': {
+      const o = f % 2
+      return [
+        { x: o, y: o, rows: ['.Y.', 'YYY', '.Y.'] },
+        { x: 13 - o, y: 2 - o, rows: ['.Y.', 'YYY', '.Y.'] },
+        ...(f % 4 < 2 ? [{ x: 7, y: 0, rows: ['Y'] }] : []),
+      ]
+    }
+    case 'sleeping': {
+      const st = f % 8
+      const out: Layer[] = []
+      if (st >= 2) out.push({ x: 12, y: 2, rows: ['LL', '.L'] })
+      if (st >= 4) out.push({ x: 13, y: 0, rows: ['LLL', '.L.'] })
+      return out
+    }
+    case 'reading':
+      return [
+        { x: 4, y: 7, rows: ['PPPPPPPP', f % 8 < 4 ? 'PLLPLLLP' : 'PLKPLLLP', f % 8 < 4 ? 'PLKPLKLP' : 'PLKPLLKP', 'PPPPPPPP'] },
+        ...(f % 8 === 7 ? [{ x: 7, y: 6, rows: ['LL'] }] : []),
+      ]
+    case 'inspecting': {
+      const sweep = [0, 1, 2, 1][f % 4]
+      return [
+        { x: 4, y: 7, rows: ['.YY.', 'YYYY', 'KKKK'] },
+        { x: 8 + sweep, y: 7, rows: ['.pp.', 'p..p', '.pp.'] },
+        { x: 11 + sweep, y: 10, rows: ['K'] },
+      ]
+    }
+    case 'music':
+      return [
+        { x: 4, y: 2, rows: ['KKKKKKKK'] },
+        { x: 3, y: 3, rows: ['PK', 'PK'] },
+        { x: 11, y: 3, rows: ['KP', 'KP'] },
+        { x: 0, y: 4 - (f % 4), rows: ['.LL', '.L.', 'LL.'] },
+        { x: 14, y: 1 + (f % 4), rows: ['LL', 'L.', 'L.'] },
+      ]
+    case 'holding-spool':
+      return [{ x: 5, y: 7, rows: f % 4 < 2 ? ['.GGGGG', 'GKGLGK', 'GKGLGK', '.GGGGG'] : ['.GGGGG', 'GKLGGK', 'GKLGGK', '.GGGGG'] }]
+    default:
+      return []
+  }
 }
 
 export const LINES: Record<string, string[]> = {

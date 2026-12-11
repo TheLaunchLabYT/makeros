@@ -1,30 +1,28 @@
-/* Clawd animation. Stepped so it reads as pixel art; kept cheap (transform only). */
-.clawd-sprite { display: block; overflow: visible; image-rendering: pixelated; }
-.clawd-legs-b { visibility: hidden; }
-.clawd-body { transform-origin: 50% 100%; }
-.clawd-idle .clawd-body { animation: clawd-bob 3.2s steps(2, end) infinite; }
-.clawd-thinking .clawd-body { animation: clawd-bob 2s steps(2, end) infinite; }
-.clawd-thinking .clawd-prop { animation: clawd-blink 1.6s steps(1, end) infinite; }
-.clawd-working .clawd-body { animation: clawd-bob 0.5s steps(2, end) infinite; }
-.clawd-working .clawd-legs-a { animation: clawd-legs-a 0.5s steps(1, end) infinite; }
-.clawd-working .clawd-legs-b { animation: clawd-legs-b 0.5s steps(1, end) infinite; }
-.clawd-celebrating .clawd-body { animation: clawd-hop 0.9s steps(4, end) 3; }
-.clawd-celebrating .clawd-prop { animation: clawd-blink 0.6s steps(1, end) 4; }
-.clawd-sleeping .clawd-body { animation: clawd-breathe 4s steps(2, end) infinite; }
-.clawd-sleeping .clawd-prop { animation: clawd-float 3s steps(3, end) infinite; }
-.clawd-music .clawd-body { animation: clawd-bob 1s steps(2, end) infinite; }
-.clawd-reading .clawd-body, .clawd-inspecting .clawd-body, .clawd-holding-spool .clawd-body { animation: clawd-bob 4s steps(2, end) infinite; }
-.clawd-inspecting .clawd-prop { animation: clawd-tilt 3s steps(2, end) infinite; }
-@keyframes clawd-bob { 50% { transform: translateY(0.6px); } }
-@keyframes clawd-hop { 50% { transform: translateY(-2px); } }
-@keyframes clawd-breathe { 50% { transform: scaleY(1.04); } }
-@keyframes clawd-float { 100% { transform: translateY(-1px); opacity: .5; } }
-@keyframes clawd-blink { 50% { opacity: 0.2; } }
-@keyframes clawd-tilt { 50% { transform: translateX(0.7px); } }
-@keyframes clawd-legs-a { 50% { visibility: hidden; } }
-@keyframes clawd-legs-b { 50% { visibility: visible; } }
+/* Clawd motion. Transform-only so it stays cheap on an old CPU. */
+.clawd-sprite { display: block; overflow: visible; transform-origin: 50% 100%; }
+.clawd-m-bob { animation: cl-bob 1.8s steps(2, end) infinite; }
+.clawd-m-hop { animation: cl-hop 0.7s ease-out infinite; }
+.clawd-m-pace { animation: cl-pace 2.4s steps(6, end) infinite alternate; }
+.clawd-m-lean { animation: cl-lean 2.8s steps(4, end) infinite alternate; }
+.clawd-m-shake { animation: cl-shake 0.16s steps(2, end) infinite alternate; }
+.clawd-m-wobble { animation: cl-wobble 0.3s ease-in-out infinite alternate; }
+.clawd-m-breathe { animation: cl-breathe 3.6s ease-in-out infinite alternate; }
+.clawd-m-beat { animation: cl-beat 0.46s steps(2, end) infinite; }
+@keyframes cl-bob { 50% { transform: translateY(3%); } }
+@keyframes cl-hop {
+  0%, 100% { transform: translateY(0) scale(1.07, 0.92); }
+  25% { transform: translateY(-26%) scale(0.95, 1.08); }
+  55% { transform: translateY(-30%) scale(0.95, 1.08); }
+  85% { transform: translateY(0) scale(1.07, 0.92); }
+}
+@keyframes cl-pace { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+@keyframes cl-lean { from { transform: translateX(-4%) rotate(-3deg); } to { transform: translateX(6%) rotate(3deg); } }
+@keyframes cl-shake { from { transform: translateX(-1.5%); } to { transform: translateX(1.5%); } }
+@keyframes cl-wobble { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes cl-breathe { from { transform: scale(1, 1); } to { transform: scale(1.02, 1.05); } }
+@keyframes cl-beat { 0% { transform: translateY(0) scale(1.05, 0.95); } 50% { transform: translateY(-9%) scale(0.97, 1.04); } }
 .clawd-bubble { animation: pop-in var(--dur-hover) var(--ease) both; }
 .clawd-wander { transition: left 6s linear; }
 @media (prefers-reduced-motion: reduce) {
-  .clawd-sprite *, .clawd-wander { animation: none !important; transition: none !important; }
+  .clawd-sprite, .clawd-wander { animation: none !important; transition: none !important; }
 }

@@ -4,6 +4,7 @@ import { useClawd } from '@/store/clawd'
 import { usePrefs } from '@/store/prefs'
 import { Clawd } from './Clawd'
 import { LINES } from './sprites'
+import { useClawdBrain } from './useClawdBrain'
 import './clawd.css'
 
 export type { ClawdState }
@@ -33,14 +34,18 @@ export function ClawdSlot({ state = 'idle', anchor = 'inline', size = 48 }: Claw
   const idx = useRef(0)
   const [left, setLeft] = useState(92) // % along the bottom edge, corner only
 
+  const rm = usePrefs((s) => s.settings.reduceMotion)
+  const { look, react } = useClawdBrain(state, rm || reducedMotion())
+
   const onClick = useCallback(() => {
+    react()
     if (!chatty) return
     const lines = LINES[state] ?? LINES.idle
     idx.current = (idx.current + 1) % lines.length
     setLocal(lines[idx.current])
     if (t.current) clearTimeout(t.current)
     t.current = setTimeout(() => setLocal(null), 4000)
-  }, [state, chatty])
+  }, [state, chatty, react])
   useEffect(() => () => { if (t.current) clearTimeout(t.current) }, [])
 
   // optional wander: drift between a few spots along the bottom edge, rarely
@@ -59,7 +64,7 @@ export function ClawdSlot({ state = 'idle', anchor = 'inline', size = 48 }: Claw
       aria-label={`Clawd the crab, ${state}. Activate for a message.`}
       className="relative block rounded-md p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
     >
-      <Clawd state={state} size={size} />
+      <Clawd state={state} size={size} {...look} />
     </button>
   )
   const bubbleEl = bubble && (
