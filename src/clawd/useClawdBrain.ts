@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Arms, Eyes, Motion } from './sprites'
+import type { Arms, Eyes, Motion, Pose } from './sprites'
 import type { ClawdState } from '@/store/clawd'
 
-export interface Look { eyes: Eyes; eyeDx: number; eyeDy: number; arms: Arms; motion: Motion; frame: number }
-interface Beat { eyes?: Eyes; arms?: Arms; motion?: Motion; dx?: number; dy?: number }
+export interface Look { pose: Pose; walking: boolean; eyes: Eyes; eyeDx: number; eyeDy: number; arms: Arms; motion: Motion; frame: number }
+interface Beat { pose?: Pose; eyes?: Eyes; arms?: Arms; motion?: Motion; dx?: number; dy?: number }
 
 const TICK = 230
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
@@ -11,18 +11,33 @@ const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 /** Random little behaviours Clawd does on his own, per state. */
 const BEATS: Record<string, Beat[]> = {
   idle: [
-    { eyes: 'open', dx: -0.5 }, { eyes: 'open', dx: 0.5 }, { eyes: 'open', dy: -0.4 },
-    { eyes: 'happy', arms: 'wave', motion: 'hop' }, { eyes: 'wide' }, { eyes: 'dizzy', motion: 'wobble' },
-    { eyes: 'happy', arms: 'raise' }, { motion: 'pace' }, { arms: 'flap', eyes: 'happy', motion: 'hop' },
+    { eyes: 'open', dx: -0.5 }, { eyes: 'open', dx: 0.5 }, { pose: 'turn-r', eyes: 'open' }, { pose: 'turn-l', eyes: 'open' },
+    { pose: 'lean-l', eyes: 'happy' }, { pose: 'lean-r', eyes: 'happy', arms: 'wave' }, { pose: 'stretch', eyes: 'wide', arms: 'raise' },
+    { pose: 'crouch', eyes: 'wide' }, { pose: 'sit', eyes: 'closed' }, { eyes: 'happy', arms: 'wave', motion: 'hop' },
+    { eyes: 'dizzy', motion: 'wobble' }, { pose: 'tuck', eyes: 'happy', arms: 'raise', motion: 'hop' }, { motion: 'pace', pose: 'turn-r' },
   ],
-  thinking: [{ eyes: 'wide', arms: 'raise', motion: 'hop' }, { eyes: 'closed' }, { motion: 'pace' }],
-  working: [{ eyes: 'wide' }, { eyes: 'happy' }],
-  celebrating: [{ eyes: 'dizzy', motion: 'wobble' }],
-  sleeping: [{ eyes: 'open', motion: 'shake' }, { arms: 'wave' }],
-  reading: [{ eyes: 'wide' }, { eyes: 'happy' }, { arms: 'wave' }, { eyes: 'closed' }],
-  inspecting: [{ eyes: 'happy', motion: 'hop' }, { eyes: 'dizzy', motion: 'wobble' }, { arms: 'raise', eyes: 'wide' }],
-  music: [{ eyes: 'closed', motion: 'hop' }, { arms: 'raise', eyes: 'happy', motion: 'hop' }],
-  'holding-spool': [{ eyes: 'happy', arms: 'raise', motion: 'hop' }, { eyes: 'wide' }, { eyes: 'closed' }],
+  thinking: [{ pose: 'stretch', eyes: 'wide', arms: 'raise' }, { pose: 'turn-r' }, { pose: 'turn-l' }, { eyes: 'closed', pose: 'sit' }],
+  working: [{ eyes: 'wide', pose: 'stretch' }, { eyes: 'happy', pose: 'lean-r' }, { pose: 'turn-r' }],
+  celebrating: [{ eyes: 'dizzy', motion: 'wobble', pose: 'lean-l' }, { pose: 'turn-r', eyes: 'happy' }],
+  sleeping: [{ eyes: 'open', pose: 'sit', motion: 'shake' }, { arms: 'wave', pose: 'flop' }],
+  reading: [{ eyes: 'wide', pose: 'stretch' }, { eyes: 'happy', pose: 'lean-r' }, { eyes: 'closed' }, { pose: 'turn-r' }],
+  inspecting: [{ eyes: 'happy', pose: 'tuck', motion: 'hop' }, { eyes: 'dizzy', motion: 'wobble' }, { pose: 'stretch', eyes: 'wide' }, { pose: 'turn-l' }],
+  music: [{ eyes: 'closed', pose: 'lean-r' }, { arms: 'raise', eyes: 'happy', pose: 'tuck', motion: 'hop' }],
+  'holding-spool': [{ eyes: 'happy', arms: 'raise', pose: 'tuck', motion: 'hop' }, { eyes: 'wide', pose: 'turn-r' }, { eyes: 'closed', pose: 'lean-l' }],
+}
+
+/** Poses that continuously follow the frame counter (dancing, hunching, jumping jacks). */
+function poseFor(state: ClawdState, frame: number): Pose {
+  switch (state) {
+    case 'working': return frame % 8 < 6 ? 'crouch' : 'stand'
+    case 'celebrating': return ['tuck', 'stretch', 'tuck', 'stand'][frame % 4] as Pose
+    case 'sleeping': return 'flop'
+    case 'reading': return 'sit'
+    case 'music': return (['lean-l', 'stand', 'lean-r', 'stand'] as Pose[])[Math.floor(frame / 2) % 4]
+    case 'thinking': return frame % 24 < 12 ? 'lean-l' : 'turn-r'
+    case 'inspecting': return frame % 20 < 12 ? 'turn-r' : 'crouch'
+    default: return 'stand'
+  }
 }
 
 const BASE: Record<ClawdState, { eyes: Eyes; arms: Arms; motion: Motion; dy?: number }> = {
@@ -77,10 +92,10 @@ export function useClawdBrain(state: ClawdState, paused: boolean) {
   /** one-off reaction, e.g. when clicked */
   const react = useCallback(() => {
     const r = pick<Beat>([
-      { eyes: 'happy', arms: 'wave', motion: 'hop' },
-      { eyes: 'dizzy', motion: 'wobble' },
-      { eyes: 'wide', arms: 'raise', motion: 'shake' },
-      { eyes: 'happy', arms: 'flap', motion: 'hop' },
+      { eyes: 'happy', arms: 'wave', motion: 'hop', pose: 'tuck' },
+      { eyes: 'dizzy', motion: 'wobble', pose: 'lean-l' },
+      { eyes: 'wide', arms: 'raise', motion: 'shake', pose: 'stretch' },
+      { eyes: 'happy', arms: 'flap', motion: 'hop', pose: 'turn-r' },
     ])
     setBeat(r)
     later(() => setBeat(null), 1500)
@@ -101,6 +116,8 @@ export function useClawdBrain(state: ClawdState, paused: boolean) {
   const look: Look = {
     eyes, eyeDx: dx, eyeDy: dy,
     arms: beat?.arms ?? base.arms,
+    pose: paused ? (state === 'sleeping' ? 'flop' : state === 'reading' ? 'sit' : 'stand') : (beat?.pose ?? poseFor(state, frame)),
+    walking: !paused && (beat?.motion === 'pace' || state === 'working' || state === 'music' || state === 'celebrating'),
     motion: paused ? 'none' : (beat?.motion ?? base.motion),
     frame: paused ? 0 : frame,
   }
